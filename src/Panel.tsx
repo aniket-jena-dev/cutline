@@ -149,7 +149,9 @@ export function Panel({ initial, all, close, save, edit }: Props) {
               Status
               <select value={r.status} onChange={(e) => update({ status: e.target.value })}>
                 {statuses.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option className={'s' + statuses.indexOf(s)} key={s}>
+                    {s}
+                  </option>
                 ))}
               </select>
             </label>

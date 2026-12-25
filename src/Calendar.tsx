@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, GanttChart, Plus } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, GanttChart, Plus } from 'lucide-react'
 import { dateLabel, dayKey, offset, timeLabel, type Release } from './model'
 import { Cover, Status } from './ui'
 
@@ -23,11 +23,13 @@ export function Calendar({ items, open, create, move }: Props) {
   const selected = dayKey(focus)
   const year = focus.getFullYear(),
     month = focus.getMonth()
+  const [pickerYear, setPickerYear] = useState(year)
+  const picker = useRef<HTMLDivElement>(null)
   const first = new Date(year, month, 1)
   const skip = (first.getDay() + 6) % 7
   const length = Math.ceil((skip + new Date(year, month + 1, 0).getDate()) / 7) * 7
   const days = Array.from({ length: timeline ? 7 : length }, (_, i) =>
-    timeline ? offset(focus, i - 1) : offset(first, i - skip),
+    timeline ? offset(focus, i) : offset(first, i - skip),
   )
   const jump = (n: number) => setFocus(timeline ? offset(focus, 7 * n) : new Date(year, month + n, 1))
   const sorted = items
@@ -35,23 +37,22 @@ export function Calendar({ items, open, create, move }: Props) {
     .sort((a, b) => a.when.localeCompare(b.when))
   const agenda = sorted.filter((r) => same(r, selected))
   const next = sorted.find((r) => r.when.slice(0, 10) > selected)
-  function cell(d: Date, track?: string) {
+  function cell(d: Date) {
     const key = dayKey(d)
-    const events = sorted.filter((r) => same(r, key) && (!track || lane(r) === track))
-    const id = key + (track ?? '')
+    const events = sorted.filter((r) => same(r, key))
     return (
       <div
-        key={id}
+        key={key}
         className={[
           'day',
           key === today ? 'today' : '',
           key === selected ? 'selected' : '',
           !timeline && d.getMonth() !== month ? 'outside' : '',
-          over === id ? 'over' : '',
+          over === key ? 'over' : '',
         ].join(' ')}
         onDragOver={(e) => {
           e.preventDefault()
-          setOver(id)
+          setOver(key)
         }}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver('')
@@ -67,19 +68,19 @@ export function Calendar({ items, open, create, move }: Props) {
           className="dayButton"
           aria-label={
             dateLabel(key + 'T12:00') +
-            (track ? ' ' + track : '') +
             (events.length ? ', ' + events.map((r) => r.title).join(', ') : '')
           }
           onClick={() => {
             if (!timeline && window.matchMedia('(max-width: 760px)').matches) setFocus(d)
-            else create(key, track || category || undefined)
+            else create(key, category || undefined)
           }}
         >
-          {!track && <b>{d.getDate()}</b>}
+          <b>{d.getDate()}</b>
+          {timeline && <span>{key === today ? 'Today' : weekday(d)}</span>}
           <Plus />
         </button>
         <div className="dots">
-          {!track && events.length === 1 && <Cover r={events[0]} />}
+          {!timeline && events.length === 1 && <Cover r={events[0]} />}
           {events.slice(0, 4).map((r) => (
             <i key={r.id} className={'c' + lanes.indexOf(lane(r))} />
           ))}
@@ -97,8 +98,12 @@ export function Calendar({ items, open, create, move }: Props) {
             <Cover r={r} />
             <span>
               {r.title}
-              <small>{timeLabel(r.when)}</small>
+              <small>
+                {timeLabel(r.when)}
+                {timeline && ' · ' + r.type}
+              </small>
             </span>
+            {timeline && <Status r={r} />}
           </button>
         ))}
       </div>
@@ -107,12 +112,65 @@ export function Calendar({ items, open, create, move }: Props) {
   return (
     <section className="calendar">
       <div className="calTop">
-        <h1>{focus.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h1>
-        <div className="switcher">
+        <h1>
+          <button
+            className="monthTrigger"
+            popoverTarget="month-picker"
+            onClick={() => setPickerYear(year)}
+          >
+            {timeline
+              ? new Intl.DateTimeFormat('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                }).formatRange(days[0], days[6])
+              : focus.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+            <ChevronDown />
+          </button>
+        </h1>
+        <div
+          className="monthPicker"
+          id="month-picker"
+          ref={picker}
+          popover="auto"
+          role="group"
+          aria-label="Choose month"
+        >
+          <div className="between">
+            <button aria-label="Previous year" onClick={() => setPickerYear(pickerYear - 1)}>
+              <ChevronLeft />
+            </button>
+            <strong aria-live="polite">{pickerYear}</strong>
+            <button aria-label="Next year" onClick={() => setPickerYear(pickerYear + 1)}>
+              <ChevronRight />
+            </button>
+          </div>
+          <div className="months">
+            {Array.from({ length: 12 }, (_, i) => {
+              const date = new Date(pickerYear, i, 1)
+              return (
+                <button
+                  key={i}
+                  aria-pressed={pickerYear === year && month === i}
+                  onClick={() => {
+                    setFocus(date)
+                    picker.current?.hidePopover()
+                  }}
+                >
+                  {date.toLocaleDateString('en-US', { month: 'short' })}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <div className="period">
           <button aria-label="Previous period" onClick={() => jump(-1)}>
             <ChevronLeft />
           </button>
-          <button onClick={() => setFocus(new Date())}>Today</button>
+          <button onClick={() => setFocus(new Date())}>
+            <CalendarDays />
+            Today
+          </button>
           <button aria-label="Next period" onClick={() => jump(1)}>
             <ChevronRight />
           </button>
@@ -146,24 +204,8 @@ export function Calendar({ items, open, create, move }: Props) {
         <small>Drag a release to reschedule</small>
       </div>
       {timeline ? (
-        <div className="tracks" tabIndex={0} aria-label="Weekly timeline">
-          <div className="track">
-            <strong>Format</strong>
-            {days.map((d) => (
-              <div key={dayKey(d)} className={today === dayKey(d) ? 'activeDay' : ''}>
-                {weekday(d)} {d.getDate()}{' '}
-                {d.getMonth() !== month && d.toLocaleDateString('en-US', { month: 'short' })}
-              </div>
-            ))}
-          </div>
-          {lanes
-            .filter((t) => !category || category === t)
-            .map((t) => (
-              <div className="track" key={t}>
-                <strong>{t}</strong>
-                {days.map((d) => cell(d, t))}
-              </div>
-            ))}
+        <div className="tracks" aria-label="Weekly timeline">
+          {days.map((d) => cell(d))}
         </div>
       ) : (
         <>

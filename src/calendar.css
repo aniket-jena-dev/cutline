@@ -54,16 +54,16 @@
 .c3 {
   color: #ff89a6;
 }
-.month,
-.track {
+.month {
+  gap: 5px;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-.month strong,
-.track > div:not(.day),
-.track strong {
+.month strong {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   padding: 13px 12px;
-  background: #191c25;
+
   color: #b7b7bf;
   font-weight: 510;
   font-size: 13px;
@@ -71,12 +71,11 @@
 .day {
   position: relative;
   min-height: 110px;
-  border-top: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-  padding: 36px 6px 6px;
-}
-.day:nth-child(7n) {
-  border-right: 0;
+  padding: 0;
+  min-width: 0;
+  border-radius: 12px;
+  background: #12151e;
+  transition: background 0.18s;
 }
 .outside {
   background: #0b0e15;
@@ -113,7 +112,7 @@
   display: block;
 }
 .day:hover {
-  background: #ffffff05;
+  background: #1b1f2b;
 }
 .day.over {
   background: #ff552f26;
@@ -148,7 +147,7 @@
   box-shadow: inset 0 0 0 1px #ffffff21;
   border-radius: inherit;
 }
-.event span {
+.event > span:not(.status) {
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.25;
@@ -172,42 +171,13 @@
   height: 7px;
   box-shadow: 0 0 0 2px #07081280;
 }
-.tracks {
-  overflow: auto;
-}
-.track {
-  grid-template-columns: 120px repeat(7, minmax(132px, 1fr));
-  min-width: 1044px;
-}
-.track strong {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-}
-.track .day {
-  border-right: 1px solid var(--border);
-  padding-top: 15px;
-  min-height: 136px;
-}
-.track .today {
-  background: #ff552f12;
-}
-.track .activeDay {
-  background: #ff552f25 !important;
-  color: #ff987e !important;
-}
 .event:is(:hover, :focus-visible) {
   filter: brightness(1.2);
 }
 .event:hover .cover {
   transform: scale(1.08);
 }
-.track .event {
-  min-height: 105px;
-}
+
 @media (max-width: 1100px) {
   .wrap {
     width: 93%;
@@ -481,17 +451,18 @@
     display: none;
   }
   .month .day {
+    border-radius: 8px;
     min-height: 64px;
     padding: 0;
   }
-  .dayButton {
+  .month .dayButton {
     justify-content: center;
   }
-  .selected {
+  .month .selected {
     background: #ff552f1a;
     box-shadow: inset 0 0 0 1px var(--accent);
   }
-  .dots {
+  .month .dots {
     display: flex;
     gap: 3px;
     position: absolute;
@@ -541,14 +512,6 @@
   }
   .agenda .jump span {
     overflow-wrap: anywhere;
-  }
-  .track {
-    grid-template-columns: 84px repeat(7, 130px);
-    min-width: 994px;
-  }
-  .track strong {
-    font-size: 11px;
-    padding-left: 7px;
   }
 }
 @media (max-width: 380px) {
@@ -607,5 +570,312 @@
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.monthTrigger {
+  anchor-name: --month;
+  font: inherit;
+  letter-spacing: inherit;
+  min-height: 40px;
+}
+.monthTrigger svg {
+  color: var(--muted);
+  transition: transform 0.18s;
+}
+.calTop:has(:popover-open) .monthTrigger svg {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.monthPicker {
+  background: #191b23;
+  color: var(--fg);
+  border: 1px solid #383b47;
+  border-radius: 13px;
+  box-shadow: 0 14px 40px #0009;
+  animation: menu-in 0.15s ease-out;
+  position: fixed;
+  inset: 156px auto auto max(3.5vw, calc(50vw - 660px));
+  margin: 0;
+  width: min(292px, 94vw);
+  padding: 10px;
+  max-height: calc(100dvh - 165px);
+  overflow: auto;
+}
+@supports (top: anchor(bottom)) {
+  .monthPicker {
+    position-anchor: --month;
+    top: anchor(bottom, 165px);
+    left: anchor(left, 16px);
+    margin-top: 7px;
+  }
+}
+.monthPicker strong {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.monthPicker button {
+  min-height: 40px;
+  min-width: 40px;
+  border-radius: 8px;
+  color: #dee0ea;
+}
+.monthPicker button:hover {
+  background: #313440;
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+  margin-top: 6px;
+}
+.months [aria-pressed='true'] {
+  background: var(--accent);
+  color: #130d0b;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .monthTrigger {
+    gap: 4px;
+  }
+  .monthPicker {
+    width: min(292px, calc(100vw - 32px));
+  }
+}
+
+.calendar {
+  padding-bottom: 28px;
+}
+.period {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.period button {
+  height: 37px;
+  min-width: 37px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: #ccd0df;
+}
+.period button:nth-child(2) {
+  border-radius: 10px;
+  padding: 0 12px;
+  gap: 7px;
+  background: #171a23;
+}
+.period button:hover {
+  color: white;
+  background: #252936;
+}
+.period button:active {
+  transform: scale(0.95);
+}
+.period button svg {
+  width: 16px;
+}
+.month .today {
+  background: linear-gradient(145deg, #56261e, #261919);
+  box-shadow: inset 0 0 0 1.5px #ff6743;
+}
+.today .dayButton b {
+  background: #ff693f;
+  color: #130f0a;
+  font-weight: 700;
+}
+@media (min-width: 761px) {
+  .month .today .dayButton b:after {
+    content: 'Today';
+    position: absolute;
+    left: 42px;
+    color: #ff9479;
+    font-size: 12px;
+  }
+  .month .day {
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(100px, 7.6vw, 120px);
+  }
+  .month .event {
+    flex: auto;
+    min-height: 104px;
+    border-radius: 12px;
+    padding: 34px 10px 10px;
+  }
+  .month .day:has(.event) .dayButton {
+    z-index: 1;
+    height: 33px;
+    pointer-events: none;
+  }
+  .month .day:has(.event) .dayButton b {
+    pointer-events: auto;
+    background: #070911ad;
+    color: white;
+  }
+  .month .today:has(.event) .dayButton b {
+    background: var(--accent);
+  }
+  .month .day:has(.event):hover .dayButton svg {
+    display: block;
+    pointer-events: auto;
+    position: absolute;
+    right: 25px;
+    background: #090b11b0;
+    border-radius: 4px;
+  }
+  .month .event:before {
+    top: 14px;
+    right: 12px;
+  }
+  .month .today .event {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .month .today .dayButton b:after {
+    text-shadow: 0 1px 4px black;
+  }
+}
+.tracks {
+  --axis: 124px;
+  position: relative;
+}
+.tracks:before {
+  content: '';
+  position: absolute;
+  left: var(--axis);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #323642;
+}
+.tracks .day {
+  padding: 7px 45px 7px calc(var(--axis) + 32px);
+  background: none;
+  min-height: 62px;
+  display: grid;
+  align-items: center;
+}
+.tracks .day:before {
+  content: '';
+  position: absolute;
+  left: var(--axis);
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #414655;
+  box-shadow: 0 0 0 5px var(--bg);
+  transform: translate(-45%, -50%);
+}
+.tracks .day:has(.event):before,
+.tracks .today:before {
+  background: var(--accent);
+}
+.tracks .day:is(.over, :hover) {
+  background: #ffffff06;
+}
+.tracks .day.over {
+  background: #ff663316;
+}
+.tracks .dayButton {
+  align-items: center;
+  justify-content: start;
+  gap: 10px;
+  color: #aaaebb;
+}
+.tracks .dayButton b {
+  width: 33px;
+  height: 33px;
+  font-size: 17px;
+}
+.tracks .today .dayButton {
+  color: var(--light);
+}
+.tracks .dayButton svg {
+  display: block;
+  margin-left: auto;
+}
+.tracks .event {
+  padding: 8px 16px 8px 8px;
+  gap: 16px;
+  align-items: center;
+  border-radius: 12px;
+  background: #151822;
+}
+.tracks .event:after,
+.tracks .event:before {
+  display: none;
+}
+.tracks .event .cover {
+  position: static;
+  width: 112px;
+  height: 64px;
+  z-index: auto;
+}
+.tracks .event > span:not(.status) {
+  font-size: 16px;
+}
+.tracks .event small {
+  font-size: 13px;
+  color: #b7bbc8;
+  margin-top: 5px;
+}
+.tracks .event .status {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .month {
+    gap: 3px;
+  }
+  .period {
+    gap: 3px;
+  }
+  .period button {
+    min-width: 30px;
+    height: 32px;
+  }
+  .period button:nth-child(2) {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .period button:nth-child(2) svg {
+    display: none;
+  }
+  .tracks {
+    --axis: 59px;
+  }
+  .tracks .day {
+    padding-inline: 72px 26px;
+  }
+  .tracks .dayButton {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    padding-right: calc(100% - 50px);
+    font-size: 11px;
+  }
+  .tracks .dayButton svg {
+    position: absolute;
+    right: 2px;
+  }
+  .tracks .event {
+    padding: 6px;
+    gap: 8px;
+  }
+  .tracks .event .cover {
+    width: 42px;
+    height: 52px;
+  }
+  .tracks .event > span:not(.status) {
+    font-size: 13px;
+  }
+  .tracks .event small {
+    font-size: 11px;
+  }
+  .tracks .event .status {
+    display: none;
   }
 }

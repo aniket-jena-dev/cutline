@@ -1,5 +1,5 @@
 import { motion, MotionConfig } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowDown,
@@ -191,9 +191,17 @@ function App({ data }: { data: Release[] }) {
     return () => clearTimeout(timer)
   }, [toast, panel])
 
+  const start = useRef<HTMLDivElement>(null)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting))
+    observer.observe(start.current!)
+    return () => observer.disconnect()
+  }, [])
   return (
     <>
-      <header className={page === 0 && upcoming.length ? 'overlay' : ''}>
+      <div className="scrollStart" ref={start} />
+      <header data-scrolled={scrolled} className={page === 0 && upcoming.length ? 'overlay' : ''}>
         <div className="wrap top">
           <button className="brand" onClick={() => go(0)}>
             <img alt="" src="/cutline.svg" />
@@ -404,9 +412,11 @@ function App({ data }: { data: Release[] }) {
             )}
           </section>
         )}
-        <footer>
-          Cutline Studio <span>Saved in this browser · Local time</span>
-        </footer>
+        {page !== 1 && (
+          <footer>
+            Cutline Studio <span>Saved in this browser · Local time</span>
+          </footer>
+        )}
       </main>
       {panel && <Panel initial={panel.r} all={items} edit={panel.edit} save={save} close={close} />}
       {modal === 'How Cutline works' && (
@@ -450,7 +460,12 @@ function App({ data }: { data: Release[] }) {
                 >
                   <option value="">All {field === 'status' ? 'statuses' : field + 's'}</option>
                   {choices.map((x) => (
-                    <option key={x}>{x}</option>
+                    <option
+                      className={field === 'status' ? 's' + statuses.indexOf(x) : undefined}
+                      key={x}
+                    >
+                      {x}
+                    </option>
                   ))}
                 </select>
               </label>

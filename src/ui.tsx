@@ -3,6 +3,11 @@ import NumberFlow from '@number-flow/react'
 import { motion, useReducedMotion, useSpring } from 'motion/react'
 import {
   ArrowUpRight,
+  CircleDashed,
+  CirclePlay,
+  Eye,
+  CalendarClock,
+  CircleCheck,
   CalendarDays,
   ChevronDown,
   ChevronLeft,
@@ -73,7 +78,7 @@ export function Platforms({ list }: { list: string[] }) {
   return (
     <span className="platforms">
       {list.map((p) => (
-        <span title={p} key={p} role="img" aria-label={p}>
+        <span data-name={p} key={p} role="img" aria-label={p} tabIndex={0}>
           {p === 'YouTube' ? (
             <svg viewBox="0 0 24 24">
               <rect y="4" width="24" height="16" rx="5" fill="#ff2435" />
@@ -110,7 +115,7 @@ export function Platforms({ list }: { list: string[] }) {
 
 export function Progress({ r }: { r: Release }) {
   return (
-    <span className="progress">
+    <span className={percent(r) === 100 ? 'progress complete' : 'progress'}>
       <span className="bar">
         <i style={{ width: percent(r) + '%' }} />
       </span>
@@ -120,9 +125,12 @@ export function Progress({ r }: { r: Release }) {
 }
 
 export function Status({ r, change }: { r: Release; change?: (r: Release) => void }) {
+  const Icon =
+    [CircleDashed, CirclePlay, Eye, CalendarClock, CircleCheck][statuses.indexOf(r.status)] ??
+    CircleDashed
   return (
     <span className={'status s' + statuses.indexOf(r.status)}>
-      <i />
+      <Icon aria-hidden="true" />
       {r.status}
       {change && <ChevronDown />}
       {change && (
@@ -133,7 +141,9 @@ export function Status({ r, change }: { r: Release; change?: (r: Release) => voi
           onChange={(e) => change({ ...r, status: e.target.value })}
         >
           {statuses.map((s) => (
-            <option key={s}>{s}</option>
+            <option className={'s' + statuses.indexOf(s)} key={s}>
+              {s}
+            </option>
           ))}
         </select>
       )}

@@ -689,3 +689,49 @@ header.overlay {
     transform: rotateX(5deg) rotateY(-15deg);
   }
 }
+
+@media (min-width: 761px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: min(77svh, 885px);
+  }
+  .reel {
+    margin-top: clamp(8px, 4vh, 52px);
+  }
+  .showcase {
+    top: 24%;
+  }
+}
+@media (min-width: 1100px) and (min-height: 850px) {
+  .feature {
+    font-size: clamp(76px, 6.8vw, 122px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .plate {
+      animation: drift linear both;
+      animation-timeline: scroll();
+      animation-range: 0 75vh;
+    }
+    .feature {
+      animation: recede linear both;
+      animation-timeline: scroll();
+      animation-range: 0 48vh;
+    }
+  }
+}
+@keyframes drift {
+  to {
+    translate: 0 15%;
+    scale: 1.07;
+  }
+}
+@keyframes recede {
+  to {
+    translate: 0 -28px;
+    opacity: 0.28;
+  }
+}
