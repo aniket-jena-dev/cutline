@@ -110,7 +110,6 @@
   padding: 6px;
   position: relative;
   background: color-mix(in srgb, currentColor 11%, #151518);
-  border-left: 2px solid currentColor;
   border-radius: 5px;
   cursor: grab;
   gap: 7px;
