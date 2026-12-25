@@ -1,0 +1,15 @@
+# Cutline artwork
+
+Generated with the built-in OpenAI Imagegen tool. The fictional catalogue uses WebP exports in public/art. Image 0 is the feature still. Images 1–16 follow the contact sheet in reading order.
+
+## Feature prompt
+
+Create one cinematic fine art science fiction film still. Ultra wide landscape 3:1 edge-to-edge full bleed, NO text typography or black bars. A single solitary astronaut from the waist up seen from behind, in three quarter rear profile looking to the right, their large bulky black realistic vintage space suit, detailed life support pack cables and dark round helmet rim-lit by blazing orange afternoon light. The astronaut is at 64 percent of the image width and the helmet is centered vertically in the frame, an iconic dramatically readable silhouette. An enormous pale warm cream glowing disk of the sun behind the astronaut offset a little to their right at 72% width. Distant craggy black mountain ridges recede into very saturated luminous burnt orange and red desert haze. Dark vermilion storm clouds billowing and atmospheric drifting dust. Left third is very dark shadowed barren dark rock and clouds, negative space. Palette of rich near-black, fiery rusty red to golden amber and ivory highlights. Painterly analog 70mm film grain and subtle halation, expensive live action film still, powerful luminous contrast and immersive atmospheric depth, minimal, evocative, epic. No lettering, no logos, no watermark.
+
+## Catalogue prompt
+
+A single SQUARE photographic contact sheet, perfect rigid 4 by 4 grid of 16 distinct square album cover images, same size adjacent tiles absolutely edge to edge. No margins, no spaces, no borders. NO TYPOGRAPHY NO WORDS NO LETTERS. High-end art direction indie experimental electronica music records, real 35mm artistic photography with analog grain and vibrant color, clear bold composition and a striking central subject per tile.
+Row 1 left to right: (1) crimson red blurred double exposure portrait of a woman with black hair against bright coral, (2) a lone backlit man in a hazy translucent cyan blue fog in front of immense building, (3) dramatic macro violet flower on midnight purple background, (4) silhouetted parabolic radio telescope on a hill against a brilliant pale orange sky.
+Row 2: (1) liquid silver chrome knot sculpture on silver gray, (2) two tiny figures against solar eclipse in deep teal, (3) yellow light streaks through sunlit blurred portrait, (4) electric cobalt portrait closeup with a horizontal streak of white light across eyes.
+Row 3: (1) Pink clouds above the sea, (2) black and white angular brutalist building on white sky, (3) teal underwater photograph of a floating woman in white, (4) vivid orange red poppy on black.
+Row 4: (1) Snowy mountain at night deep blue, (2) red tail lights sports car racing through dark japanese city, (3) portrait of a man with face obscured by a bouquet of white lilies olive green background, (4) beautiful shimmering gold fabric waves in black space. Strictly exactly four equal columns and four rows, perfectly square grid, straight seamless cuts. No mockup.
