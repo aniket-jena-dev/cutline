@@ -1,3 +1,4 @@
+import { motion, MotionConfig } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -203,6 +204,13 @@ function App({ data }: { data: Release[] }) {
               <button key={i} aria-current={page === i ? 'page' : undefined} onClick={() => go(i)}>
                 <Icon />
                 {pages[i]}
+                {page === i && (
+                  <motion.i
+                    className="navActive"
+                    layoutId="page"
+                    transition={{ type: 'spring', stiffness: 430, damping: 34 }}
+                  />
+                )}
               </button>
             ))}
           </nav>
@@ -279,6 +287,13 @@ function App({ data }: { data: Release[] }) {
                   {i === 3 && <CircleAlert />}
                   {t}
                   <span>{groups[i].length}</span>
+                  {tab === i && (
+                    <motion.i
+                      className="tabActive"
+                      layoutId="tab"
+                      transition={{ type: 'spring', stiffness: 480, damping: 35 }}
+                    />
+                  )}
                 </button>
               ))}
             </div>
@@ -341,7 +356,8 @@ function App({ data }: { data: Release[] }) {
                   <span>Release</span>
                   <span>Platforms</span>
                   <button onClick={() => setSort(sort === 0 ? 1 : sort === 1 ? -1 : 0)}>
-                    Release date {sort === 1 ? <ArrowUp /> : sort === -1 ? <ArrowDown /> : <ArrowUpDown />}
+                    Release date{' '}
+                    {sort === 1 ? <ArrowUp /> : sort === -1 ? <ArrowDown /> : <ArrowUpDown />}
                   </button>
                   <span title="Open a release to complete its checklist">Readiness</span>
                   <span>Status</span>
@@ -490,7 +506,11 @@ const root = createRoot(document.getElementById('root')!)
 try {
   const data = load()
   if (!Array.isArray(data)) throw Error()
-  root.render(<App data={data} />)
+  root.render(
+    <MotionConfig reducedMotion="user">
+      <App data={data} />
+    </MotionConfig>,
+  )
 } catch {
   root.render(
     <div style={{ color: 'white', padding: 32 }}>

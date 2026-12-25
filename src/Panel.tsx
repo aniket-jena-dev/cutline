@@ -11,7 +11,7 @@ import {
   warnings,
   type Release,
 } from './model'
-import { Edition, Modal, Platforms, Progress, Status } from './ui'
+import { Cover, Edition, Modal, Platforms, Progress, Status } from './ui'
 
 function downloadCalendar(r: Release) {
   const start = new Date(r.when)
@@ -95,7 +95,7 @@ export function Panel({ initial, all, close, save, edit }: Props) {
             </p>
           )}
           <div className="upload">
-            <img className="cover" src={r.art} alt="Selected artwork" />
+            <Cover r={r} />
             <label className="outline">
               <ImagePlus /> {busy ? 'Loading…' : 'Change artwork'}
               <input
@@ -226,7 +226,7 @@ export function Panel({ initial, all, close, save, edit }: Props) {
               <Edition r={r} />
             </div>
           ) : (
-            <img src={r.art} className="poster" alt="" />
+            <Cover r={r} className="poster" />
           )}
           <div className="details">
             <div className="between">

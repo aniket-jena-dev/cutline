@@ -65,7 +65,11 @@ export function Calendar({ items, open, create, move }: Props) {
       >
         <button
           className="dayButton"
-          aria-label={dateLabel(key + 'T12:00') + (track ? ' ' + track : '')}
+          aria-label={
+            dateLabel(key + 'T12:00') +
+            (track ? ' ' + track : '') +
+            (events.length ? ', ' + events.map((r) => r.title).join(', ') : '')
+          }
           onClick={() => {
             if (!timeline && window.matchMedia('(max-width: 760px)').matches) setFocus(d)
             else create(key, track || category || undefined)
@@ -75,6 +79,7 @@ export function Calendar({ items, open, create, move }: Props) {
           <Plus />
         </button>
         <div className="dots">
+          {!track && events.length === 1 && <Cover r={events[0]} />}
           {events.slice(0, 4).map((r) => (
             <i key={r.id} className={'c' + lanes.indexOf(lane(r))} />
           ))}

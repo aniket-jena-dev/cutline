@@ -63,7 +63,7 @@
 .track > div:not(.day),
 .track strong {
   padding: 13px 12px;
-  background: #1b1b1e;
+  background: #191c25;
   color: #b7b7bf;
   font-weight: 510;
   font-size: 13px;
@@ -79,7 +79,7 @@
   border-right: 0;
 }
 .outside {
-  background: #0e0e10;
+  background: #0b0e15;
   color: #85858d;
 }
 .dayButton {
@@ -121,29 +121,56 @@
 }
 .event {
   width: 100%;
-  padding: 6px;
   position: relative;
-  background: color-mix(in srgb, currentColor 11%, #151518);
-  border-radius: 5px;
+  min-height: 68px;
+  padding: 17px 9px 8px;
+  align-items: end;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 7px;
   cursor: grab;
-  gap: 7px;
+  background: #080b13;
 }
 .event + .event {
   margin-top: 4px;
 }
-.event .cover {
-  width: 30px;
-  height: 30px;
-  border-radius: 4px;
+.event .cover,
+.event:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.event:after {
+  content: '';
+  background: linear-gradient(0deg, #030613ef, #03061395 55%, transparent);
+  box-shadow: inset 0 0 0 1px #ffffff21;
+  border-radius: inherit;
 }
 .event span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
   font-size: 12.5px;
   letter-spacing: 0;
+  color: white;
 }
 .event small {
   font-size: 11px;
-  color: #d2d2db;
+  color: #eceef6;
   margin-top: 2px;
+}
+.event:before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 2px #07081280;
 }
 .tracks {
   overflow: auto;
@@ -166,31 +193,20 @@
   min-height: 136px;
 }
 .track .today {
-  border-left: 2px solid var(--accent);
-  background: #ff552f06;
+  background: #ff552f12;
 }
 .track .activeDay {
-  border-left: 2px solid var(--accent);
-  color: var(--light) !important;
+  background: #ff552f25 !important;
+  color: #ff987e !important;
 }
-.month .event span {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.25;
-}
-.event:hover {
-  color: inherit;
-  filter: brightness(1.3);
+.event:is(:hover, :focus-visible) {
+  filter: brightness(1.2);
 }
 .event:hover .cover {
   transform: scale(1.08);
 }
 .track .event {
-  display: block;
-}
-.track .event img {
-  height: 54px;
-  width: 100%;
+  min-height: 105px;
 }
 @media (max-width: 1100px) {
   .wrap {
@@ -208,9 +224,6 @@
   .row {
     grid-template-columns: 30% 15% 18% 17% 1fr 28px;
     padding: 0 14px;
-  }
-  .month .event .cover {
-    display: none;
   }
 }
 @media (max-width: 920px) {
@@ -338,7 +351,7 @@
   .tabs button[aria-pressed='true'] {
     background: #242427;
   }
-  .tabs [aria-pressed='true']:after {
+  .tabActive {
     display: none;
   }
   .tabs {
@@ -468,7 +481,7 @@
     display: none;
   }
   .month .day {
-    min-height: 54px;
+    min-height: 64px;
     padding: 0;
   }
   .dayButton {
@@ -482,10 +495,21 @@
     display: flex;
     gap: 3px;
     position: absolute;
-    bottom: 10px;
+    bottom: 7px;
     left: 50%;
     transform: translateX(-50%);
     pointer-events: none;
+  }
+  .month .dots img {
+    width: clamp(23px, 7vw, 31px);
+    height: 23px;
+    border-radius: 5px;
+  }
+  .month .dots:has(img) i {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    box-shadow: 0 0 0 2px var(--bg);
   }
   .agenda {
     display: block;
