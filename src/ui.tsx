@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import {
   ArrowUpRight,
   CalendarDays,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -111,6 +112,7 @@ export function Status({ r, change }: { r: Release; change?: (r: Release) => voi
     <span className={'status s' + statuses.indexOf(r.status)}>
       <i />
       {r.status}
+      {change && <ChevronDown />}
       {change && (
         <select
           aria-label={'Status of ' + r.title}
@@ -138,7 +140,7 @@ function Countdown({ when }: { when: string }) {
     <div className="countdown" role="timer" aria-label="Time until release">
       {[s / 86400, (s / 3600) % 24, (s / 60) % 60, s % 60].map((n, i) => (
         <span key={i}>
-          {pad(Math.floor(n))}
+          <b key={Math.floor(n)}>{pad(Math.floor(n))}</b>
           <small>{['Days', 'Hrs', 'Min', 'Sec'][i]}</small>
         </span>
       ))}
@@ -146,28 +148,86 @@ function Countdown({ when }: { when: string }) {
   )
 }
 
+export function Edition({ r }: { r: Release }) {
+  const album = ['EP', 'Single'].includes(r.type)
+  return (
+    <span className={'edition ' + (album ? 'album' : 'film')} aria-hidden="true">
+      <span className="case">
+        {album && (
+          <span className="vinyl">
+            <Cover r={r} />
+          </span>
+        )}
+        <span className="sleeve">
+          <Cover r={r} />
+        </span>
+      </span>
+    </span>
+  )
+}
+
 export function Feature({ items, open }: { items: Release[]; open: (r: Release) => void }) {
-  const [index, set] = useState(0)
-  const i = index % items.length
+  const [selected, setSelected] = useState<number>()
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const i = Math.max(
+    0,
+    items.findIndex((item) => item.id === selected),
+  )
   const r = items[i]
   if (!r) return null
+  const album = ['EP', 'Single'].includes(r.type)
+  const start = Math.max(0, Math.min(i - 2, items.length - 5))
+  const turn = (n: number) => setSelected(items[(i + n + items.length) % items.length].id)
   return (
-    <section className="hero" aria-label="Upcoming releases">
-      <img
-        key={r.art}
-        className={'scene ' + (r.art === '/art/0.webp' ? 'wide' : '')}
-        src={r.art}
-        alt=""
-      />
-      <div className="feature" key={r.id}>
+    <section
+      className="hero"
+      aria-label="Upcoming releases"
+      onTouchStart={(e) => {
+        const t = e.touches[0]
+        touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null
+      }}
+      onTouchEnd={(e) => {
+        const start = touch.current
+        touch.current = null
+        if (!start) return
+        const t = e.changedTouches[0]
+        const dx = t.clientX - start.x
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - start.y) * 1.5)
+          turn(dx < 0 ? 1 : -1)
+      }}
+      onKeyDown={(e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return
+        e.preventDefault()
+        const hero = e.currentTarget
+        turn(e.key === 'ArrowLeft' ? -1 : 1)
+        if ((e.target as HTMLElement).closest('.frames'))
+          requestAnimationFrame(() =>
+            hero.querySelector<HTMLButtonElement>('.frames [aria-pressed=true]')?.focus(),
+          )
+      }}
+    >
+      <div className="stage" key={r.art}>
+        <img className={'scene ' + (r.art === '/art/0.webp' ? 'wide' : '')} src={r.art} alt="" />
+      </div>
+      {album && (
+        <div className="showcase" key={r.id}>
+          <Edition r={r} />
+        </div>
+      )}
+      <div className="feature" aria-live="polite" aria-atomic="true">
         <div className="cue">
           <i />
           {i === 0 ? 'Next release' : 'Upcoming release'}
+          <span>
+            {pad(i + 1)} / {pad(items.length)}
+          </span>
         </div>
-        <h1 className="ts-title">{r.title}</h1>
+        <h1 key={r.id} className="ts-title" title={r.title}>
+          {r.title}
+        </h1>
         <div className="metadata">
           <span>
-            {['EP', 'Single'].includes(r.type) ? <Music2 /> : <Film />}
+            {album ? <Music2 /> : <Film />}
             {r.type}
           </span>
           <span>
@@ -179,27 +239,39 @@ export function Feature({ items, open }: { items: Release[]; open: (r: Release) 
             {timeLabel(r.when)}
           </span>
         </div>
-        <div className="featureActions">
-          <button className="white" onClick={() => open(r)}>
-            View release <ArrowUpRight />
-          </button>
-          {items.length > 1 && (
-            <>
-              <button
-                className="round"
-                aria-label="Previous release"
-                onClick={() => set((i + items.length - 1) % items.length)}
-              >
-                <ChevronLeft />
-              </button>
-              <button className="round" aria-label="Next release" onClick={() => set(i + 1)}>
-                <ChevronRight />
-              </button>
-            </>
-          )}
-        </div>
       </div>
-      <Countdown when={r.when} />
+      <div className="featureActions">
+        <button className="white" onClick={() => open(r)}>
+          View release <ArrowUpRight />
+        </button>
+        <Countdown when={r.when} />
+      </div>
+      {items.length > 1 && (
+        <div className="reel" role="group" aria-label="Browse upcoming releases">
+          <button className="round" aria-label="Previous release" onClick={() => turn(-1)}>
+            <ChevronLeft />
+          </button>
+          <div className="frames">
+            {items.slice(start, start + 5).map((slide, j) => (
+              <button
+                key={slide.id}
+                title={slide.title}
+                aria-label={'Feature ' + slide.title}
+                aria-pressed={i === j + start}
+                className={j + start < i ? 'past' : ''}
+                onClick={() => setSelected(slide.id)}
+              >
+                <span className="frame">
+                  <Cover r={slide} />
+                </span>
+              </button>
+            ))}
+          </div>
+          <button className="round" aria-label="Next release" onClick={() => turn(1)}>
+            <ChevronRight />
+          </button>
+        </div>
+      )}
     </section>
   )
 }

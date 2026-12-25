@@ -11,7 +11,7 @@ import {
   warnings,
   type Release,
 } from './model'
-import { Modal, Platforms, Progress, Status } from './ui'
+import { Edition, Modal, Platforms, Progress, Status } from './ui'
 
 function downloadCalendar(r: Release) {
   const start = new Date(r.when)
@@ -89,10 +89,15 @@ export function Panel({ initial, all, close, save, edit }: Props) {
             else setError('Unable to save. Check browser storage or use a smaller cover.')
           }}
         >
+          {!existing && (
+            <p className="localNote">
+              Saved in this browser. You can change the artwork and launch details later.
+            </p>
+          )}
           <div className="upload">
             <img className="cover" src={r.art} alt="Selected artwork" />
             <label className="outline">
-              <ImagePlus /> Change artwork
+              <ImagePlus /> {busy ? 'Loading…' : 'Change artwork'}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -200,6 +205,9 @@ export function Panel({ initial, all, close, save, edit }: Props) {
               onChange={(e) => update({ notes: e.target.value })}
             />
           </label>
+          {existing && existing.done.some((t) => !tasks(r.type).includes(t)) && (
+            <p className="issue">Changing format will replace the current checklist.</p>
+          )}
           {notice}
           {error && <div role="alert">{error}</div>}
           <div className="formActions">
@@ -213,11 +221,17 @@ export function Panel({ initial, all, close, save, edit }: Props) {
         </form>
       ) : (
         <>
-          <img src={r.art} className="poster" alt="" />
+          {['Single', 'EP'].includes(r.type) ? (
+            <div className="record">
+              <Edition r={r} />
+            </div>
+          ) : (
+            <img src={r.art} className="poster" alt="" />
+          )}
           <div className="details">
             <div className="between">
               {r.type}
-              <Status r={r} />
+              <Status r={r} change={save} />
             </div>
             <h2>{r.title}</h2>
             <p className="line">

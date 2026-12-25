@@ -38,8 +38,8 @@ export function warnings(r: Release, all: Release[], now: number) {
   const issues: string[] = []
   if (left <= 0) issues.push('Release time has passed. Check publication or reschedule.')
   if (left <= 7 * 86400000 && percent(r) < 100) {
-    const n = tasks(r.type).length - r.done.length
-    issues.push(n + (n === 1 ? ' task remains' : ' tasks remain') + ' before launch.')
+    const missing = tasks(r.type).filter((t) => !r.done.includes(t))
+    issues.push(missing.length === 1 ? missing[0] + ' pending' : missing.length + ' tasks remaining')
   }
   for (const other of all) {
     if (other.id === r.id || released(other) || other.when !== r.when) continue

@@ -22,3 +22,12 @@ test('only flag a shared time on a shared platform and clear after release', () 
   b.status = 'Released'
   assert.deepEqual(warnings(b, [a, b], +now), [])
 })
+
+test('the final blocker names the task and disappears when completed', () => {
+  const today = new Date(2026, 11, 26)
+  const items = seed(today)
+  const single = items[1]
+  assert.deepEqual(warnings(single, items, +today), ['Promotional assets pending'])
+  single.done.push('Promotional assets')
+  assert.deepEqual(warnings(single, items, +today), [])
+})

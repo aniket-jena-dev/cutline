@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  ArrowDown,
+  ArrowUp,
   ArrowUpDown,
   Bell,
   CalendarDays,
   ChevronRight,
   CircleAlert,
-  Ellipsis,
+  Pencil,
+  CircleHelp,
   LayoutGrid,
   Library,
   List,
@@ -18,7 +21,7 @@ import {
 } from 'lucide-react'
 import { Calendar } from './Calendar'
 import { Panel } from './Panel'
-import { Cover, Feature, Modal, Platforms, Progress, Status } from './ui'
+import { Cover, Edition, Feature, Modal, Platforms, Progress, Status } from './ui'
 import {
   dateLabel,
   dayKey,
@@ -35,6 +38,7 @@ import {
   type Release,
 } from './model'
 import './style.css'
+import './feature.css'
 import './calendar.css'
 
 const key = 'cutline.v1'
@@ -68,7 +72,8 @@ function App({ data }: { data: Release[] }) {
   const [toast, notify] = useState<{ text: string; undo?: Release[] } | null>(null)
   const sorted = [...items].sort(sortSchedule)
   const upcoming = sorted.filter((r) => !released(r) && +new Date(r.when) > now)
-  const attention = sorted.filter((r) => warnings(r, items, now).length)
+  const alerts = new Map(sorted.map((r) => [r, warnings(r, items, now)]))
+  const attention = sorted.filter((r) => alerts.get(r)?.length)
   const matches = sorted.filter(
     (r) =>
       (r.title + ' ' + idLabel(r) + ' ' + r.type + ' ' + r.platforms.join(' '))
@@ -187,7 +192,7 @@ function App({ data }: { data: Release[] }) {
 
   return (
     <>
-      <header>
+      <header className={page === 0 && upcoming.length ? 'overlay' : ''}>
         <div className="wrap top">
           <button className="brand" onClick={() => go(0)}>
             <img alt="" src="/cutline.svg" />
@@ -203,7 +208,16 @@ function App({ data }: { data: Release[] }) {
           </nav>
           <div className="actions">
             <button
+              className="help"
+              title="How Cutline works"
+              aria-label="How Cutline works"
+              onClick={() => show('How Cutline works')}
+            >
+              <CircleHelp />
+            </button>
+            <button
               className="bell"
+              title="Review releases that need attention"
               aria-label={'Notifications, ' + attention.length + ' need attention'}
               onClick={() => show('Needs attention')}
             >
@@ -213,9 +227,6 @@ function App({ data }: { data: Release[] }) {
             <button className="ts-button" onClick={() => create()}>
               <Plus /> New release
             </button>
-            <span className="avatar" title="Aniket Jena · Local workspace">
-              AJ
-            </span>
           </div>
         </div>
       </header>
@@ -245,6 +256,9 @@ function App({ data }: { data: Release[] }) {
                   value={query}
                   onChange={(e) => search(e.target.value)}
                 />
+                {!query && (
+                  <kbd aria-hidden="true">{/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd>
+                )}
               </label>
               <button className="outline" onClick={() => show('Filters')}>
                 <SlidersHorizontal />
@@ -275,7 +289,13 @@ function App({ data }: { data: Release[] }) {
             )}
             {!results.length ? (
               <div className="empty">
-                <h3>{items.length ? 'No matching releases' : 'Your schedule is empty'}</h3>
+                <h3>
+                  {!items.length
+                    ? 'Your schedule is empty'
+                    : tab === 3 && !attention.length
+                      ? 'No releases need attention'
+                      : 'No matching releases'}
+                </h3>
                 {items.length ? (
                   <button className="outline" onClick={clear}>
                     Clear filters
@@ -289,8 +309,24 @@ function App({ data }: { data: Release[] }) {
             ) : grid ? (
               <div className="grid">
                 {results.map((r) => (
-                  <button key={r.id} onClick={() => open(r)}>
-                    <Cover r={r} />
+                  <button
+                    key={r.id}
+                    onClick={() => open(r)}
+                    onPointerMove={(e) => {
+                      if (e.pointerType !== 'mouse') return
+                      const el = e.currentTarget
+                      const box = el.getBoundingClientRect()
+                      el.style.setProperty(
+                        '--yaw',
+                        ((e.clientX - box.left) / box.width - 0.5) * 18 + 'deg',
+                      )
+                      el.style.setProperty(
+                        '--pitch',
+                        (0.5 - (e.clientY - box.top) / box.height) * 14 + 'deg',
+                      )
+                    }}
+                  >
+                    <Edition r={r} />
                     <strong>{r.title}</strong>
                     <small>
                       {r.type} · {dateLabel(r.when)}
@@ -305,10 +341,9 @@ function App({ data }: { data: Release[] }) {
                   <span>Release</span>
                   <span>Platforms</span>
                   <button onClick={() => setSort(sort === 0 ? 1 : sort === 1 ? -1 : 0)}>
-                    Release date <ArrowUpDown />
-                    {sort === 1 ? '↑' : sort === -1 ? '↓' : ''}
+                    Release date {sort === 1 ? <ArrowUp /> : sort === -1 ? <ArrowDown /> : <ArrowUpDown />}
                   </button>
-                  <span>Readiness</span>
+                  <span title="Open a release to complete its checklist">Readiness</span>
                   <span>Status</span>
                 </div>
                 {results.map((r) => (
@@ -321,6 +356,9 @@ function App({ data }: { data: Release[] }) {
                           {r.type}
                           <span className="mobileDate"> · {dateLabel(r.when)}</span>
                         </small>
+                        {alerts.get(r)?.[0] && (
+                          <small className="mobileIssue">{alerts.get(r)?.[0]}</small>
+                        )}
                       </span>
                     </button>
                     <Platforms list={r.platforms} />
@@ -328,7 +366,10 @@ function App({ data }: { data: Release[] }) {
                       {dateLabel(r.when)}
                       <small>{timeLabel(r.when)}</small>
                     </span>
-                    <Progress r={r} />
+                    <span className="readiness">
+                      <Progress r={r} />
+                      {alerts.get(r)?.[0] && <small className="missing">{alerts.get(r)?.[0]}</small>}
+                    </span>
                     <Status r={r} change={save} />
                     <button
                       className="edit"
@@ -339,7 +380,7 @@ function App({ data }: { data: Release[] }) {
                         open(r, true)
                       }}
                     >
-                      <Ellipsis />
+                      <Pencil />
                     </button>
                   </article>
                 ))}
@@ -352,6 +393,28 @@ function App({ data }: { data: Release[] }) {
         </footer>
       </main>
       {panel && <Panel initial={panel.r} all={items} edit={panel.edit} save={save} close={close} />}
+      {modal === 'How Cutline works' && (
+        <Modal small label={modal} close={close}>
+          <div className="guide">
+            <strong>Plan a launch</strong>
+            <p>Choose New release or pick a date in Calendar. Times follow this device’s time zone.</p>
+            <strong>Check what’s left</strong>
+            <p>
+              Open a release to tick off tasks. Needs attention flags unfinished work due within seven
+              days, platform conflicts and overdue releases.
+            </p>
+            <strong>Update the schedule</strong>
+            <p>
+              Drag a cover to a new day or use Edit release. Once it’s live, change the status to
+              Released.
+            </p>
+            <p>
+              The starter catalogue is fictional. Your edits and uploads stay in this browser. Cutline
+              doesn’t publish to streaming platforms.
+            </p>
+          </div>
+        </Modal>
+      )}
       {modal === 'Filters' && (
         <Modal small label={modal} close={close}>
           <div className="editor">
@@ -402,7 +465,7 @@ function App({ data }: { data: Release[] }) {
                 <Cover r={r} />
                 <span>
                   {r.title}
-                  <small>{warnings(r, items, now).join(' ')}</small>
+                  <small>{alerts.get(r)?.join(' · ')}</small>
                 </span>
                 <ChevronRight />
               </button>

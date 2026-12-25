@@ -30,12 +30,14 @@ export function Calendar({ items, open, create, move }: Props) {
     timeline ? offset(focus, i - 1) : offset(first, i - skip),
   )
   const jump = (n: number) => setFocus(timeline ? offset(focus, 7 * n) : new Date(year, month + n, 1))
-  const sorted = [...items].sort((a, b) => a.when.localeCompare(b.when))
+  const sorted = items
+    .filter((r) => !category || category === lane(r))
+    .sort((a, b) => a.when.localeCompare(b.when))
+  const agenda = sorted.filter((r) => same(r, selected))
+  const next = sorted.find((r) => r.when.slice(0, 10) > selected)
   function cell(d: Date, track?: string) {
     const key = dayKey(d)
-    const events = sorted.filter(
-      (r) => same(r, key) && (!track || lane(r) === track) && (!category || lane(r) === category),
-    )
+    const events = sorted.filter((r) => same(r, key) && (!track || lane(r) === track))
     const id = key + (track ?? '')
     return (
       <div
@@ -121,7 +123,10 @@ export function Calendar({ items, open, create, move }: Props) {
           </button>
         </div>
       </div>
-      <div className="legend">
+      <div className="legend" role="group" aria-label="Filter formats">
+        <button aria-pressed={!category} onClick={() => filter('')}>
+          All
+        </button>
         {lanes.map((t, i) => (
           <button
             key={t}
@@ -133,6 +138,7 @@ export function Calendar({ items, open, create, move }: Props) {
             {t}
           </button>
         ))}
+        <small>Drag a release to reschedule</small>
       </div>
       {timeline ? (
         <div className="tracks" tabIndex={0} aria-label="Weekly timeline">
@@ -140,7 +146,8 @@ export function Calendar({ items, open, create, move }: Props) {
             <strong>Format</strong>
             {days.map((d) => (
               <div key={dayKey(d)} className={today === dayKey(d) ? 'activeDay' : ''}>
-                {weekday(d)} {d.getDate()}
+                {weekday(d)} {d.getDate()}{' '}
+                {d.getMonth() !== month && d.toLocaleDateString('en-US', { month: 'short' })}
               </div>
             ))}
           </div>
@@ -169,19 +176,31 @@ export function Calendar({ items, open, create, move }: Props) {
                 Add
               </button>
             </div>
-            {sorted
-              .filter((r) => same(r, selected) && (!category || category === lane(r)))
-              .map((r) => (
-                <button key={r.id} onClick={() => open(r)}>
-                  <Cover r={r} />
-                  <span>
-                    {r.title}
-                    <small>{timeLabel(r.when)}</small>
-                  </span>
-                  <Status r={r} />
-                </button>
-              ))}
-            <p>No releases on this day</p>
+            {agenda.map((r) => (
+              <button key={r.id} onClick={() => open(r)}>
+                <Cover r={r} />
+                <span>
+                  {r.title}
+                  <small>{timeLabel(r.when)}</small>
+                </span>
+                <Status r={r} />
+              </button>
+            ))}
+            {!agenda.length && (
+              <>
+                <p>No {category.toLowerCase()} releases on this day.</p>
+                {next && (
+                  <button className="jump" onClick={() => setFocus(new Date(next.when))}>
+                    <Cover r={next} />
+                    <span>
+                      {next.title}
+                      <small>Next on {dateLabel(next.when)}</small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </>
       )}

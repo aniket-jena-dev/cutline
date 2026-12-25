@@ -8,6 +8,7 @@ Cutline helps a film and music studio see what launches next, which releases nee
 
 ## Try it
 
+- Swipe the featured artwork, select a thumbnail or focus the carousel and use the arrow keys. Open **Library** to browse film cases and record sleeves.
 - Open **Needs attention**, choose **Velvet Static** and check **Promotional assets**. The warning clears and readiness reaches 100%.
 - Drag a release to another day in **Calendar**, then try **Undo**. On mobile, tap a date to see its agenda and edit a release to reschedule it.
 - Create a release with your own artwork. Choose a format to get a film or music checklist. Export an event with **Add to calendar**.
@@ -30,6 +31,10 @@ Run `npm test` for scheduling checks and `npm run build` for type checking and a
 
 I used React, TypeScript and Vite with plain CSS and Lucide icons. One set of release records drives the overview, calendar, weekly timeline and artwork library. The next launch gets a full-width still, while compact rows keep dates, platforms and readiness easy to compare. A side panel keeps the schedule in view during edits.
 
-I used Codex for implementation, Taste Skill for layout and responsive review, [Imagegen for original covers](ARTWORK.md) and Playwright for Chrome workflow checks. Public Sans is bundled under the [SIL Open Font License](public/OFL.txt).
+I used Codex for implementation, Taste Skill for layout and responsive review, [Imagegen for original covers](ARTWORK.md) and Playwright for Chrome workflow checks. [Public Sans](public/OFL.txt) and [Archivo](public/Archivo-OFL.txt) are bundled under the SIL Open Font License.
+
+[Zenvy Studios](https://zenvystudios.com/) inspired the bold film titles, clipped corners and timecode treatment. Cutline uses CSS perspective for the selector, cases and vinyl. The artwork responds to touch, keyboard or pointer input, and respects reduced motion.
+
+In a first-use walkthrough, I found three places where the next action was easy to miss. I added arrows to editable statuses, exposed the calendar’s format filters and named the last unfinished task directly in the schedule.
 
 Next I’d add a shared workspace with assignees and a studio time zone so teammates can coordinate approvals across devices.
