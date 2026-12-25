@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/feature.css"
+        ],
+        "createdAt": "2026-12-25T05:34:47.297Z",
+        "reason": "Codex: The frame and sleeve pseudo-elements rotate 90 degrees around the Y axis to form the physical spines of 3D release cases."
+      }
+    ]
+  }
+}
